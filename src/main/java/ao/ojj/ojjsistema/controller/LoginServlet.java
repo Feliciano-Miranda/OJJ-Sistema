@@ -40,7 +40,7 @@ public class LoginServlet extends HttpServlet {
                 req.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(req, resp);
             }
         } catch (SQLException e) {
-            req.setAttribute("erro", "Erro ao conectar ao banco de dados!");
+            req.setAttribute("erro", "Erro: " + e.getClass().getName() + " - " + e.getMessage() + (e.getCause() != null ? " | Causa: " + e.getCause().getMessage() : ""));
             req.getRequestDispatcher("/WEB-INF/views/login.jsp").forward(req, resp);
         }
     }
