@@ -9,10 +9,10 @@ import java.util.List;
 
 public class AtendimentoDAO {
 
-    public void inserir(Atendimento a) throws SQLException {
+    public int inserir(Atendimento a) throws SQLException {
         String sql = "INSERT INTO atendimento (assunto, descricao, status, prioridade, estudante_id, funcionario_id) VALUES (?,?,?,?,?,?)";
         try (Connection conn = ConexaoDB.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, a.getAssunto());
             ps.setString(2, a.getDescricao());
             ps.setString(3, a.getStatus());
@@ -20,7 +20,15 @@ public class AtendimentoDAO {
             ps.setInt(5, a.getEstudanteId());
             ps.setInt(6, a.getFuncionarioId());
             ps.executeUpdate();
+
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
         }
+
+        throw new SQLException("Nao foi possivel obter o ID do atendimento inserido.");
     }
 
     public List<Atendimento> listar() throws SQLException {

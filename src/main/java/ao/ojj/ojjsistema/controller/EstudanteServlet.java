@@ -61,7 +61,6 @@ public class EstudanteServlet extends HttpServlet {
             throws ServletException, IOException {
 
         EstudanteDAO eDao = new EstudanteDAO();
-        UsuarioDAO uDao = new UsuarioDAO();
 
         try {
             String idStr = req.getParameter("id");
@@ -75,6 +74,7 @@ public class EstudanteServlet extends HttpServlet {
                 e.setId(Integer.parseInt(idStr));
                 eDao.atualizar(e);
             } else {
+                UsuarioDAO uDao = new UsuarioDAO();
                 String nome = req.getParameter("nome");
                 String email = req.getParameter("email");
                 String senha = req.getParameter("senha");
@@ -84,16 +84,47 @@ public class EstudanteServlet extends HttpServlet {
                 u.setEmail(email);
                 u.setSenha(senha);
                 u.setTipo("ESTUDANTE");
-                uDao.inserir(u);
-
-                Usuario uCriado = uDao.autenticar(email, senha);
-                e.setUsuarioId(uCriado.getId());
+                int usuarioId = uDao.inserir(u);
+                e.setUsuarioId(usuarioId);
                 eDao.inserir(e);
             }
             resp.sendRedirect(req.getContextPath() + "/estudantes");
         } catch (SQLException ex) {
             req.setAttribute("erro", "Erro: " + ex.getMessage());
+            preencherEstudanteComFormulario(req);
+            req.getRequestDispatcher("/WEB-INF/views/estudante-form.jsp").forward(req, resp);
+        } catch (NumberFormatException ex) {
+            req.setAttribute("erro", "Preencha os campos numericos corretamente.");
+            preencherEstudanteComFormulario(req);
             req.getRequestDispatcher("/WEB-INF/views/estudante-form.jsp").forward(req, resp);
         }
+    }
+
+    private void preencherEstudanteComFormulario(HttpServletRequest req) {
+        Estudante estudante = new Estudante();
+
+        String id = req.getParameter("id");
+        if (id != null && !id.isBlank()) {
+            try {
+                estudante.setId(Integer.parseInt(id));
+            } catch (NumberFormatException ignored) {
+                // Mantem o valor padrao quando o ID vier invalido.
+            }
+        }
+
+        estudante.setNumeroEstudante(req.getParameter("numeroEstudante"));
+        estudante.setCurso(req.getParameter("curso"));
+        estudante.setTelefone(req.getParameter("telefone"));
+
+        String ano = req.getParameter("ano");
+        if (ano != null && !ano.isBlank()) {
+            try {
+                estudante.setAno(Integer.parseInt(ano));
+            } catch (NumberFormatException ignored) {
+                // Mantem o valor padrao quando o ano vier invalido.
+            }
+        }
+
+        req.setAttribute("estudante", estudante);
     }
 }

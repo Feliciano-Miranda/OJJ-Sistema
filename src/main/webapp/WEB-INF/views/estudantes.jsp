@@ -52,7 +52,7 @@
     </div>
 
     <form method="get" action="${pageContext.request.contextPath}/estudantes" class="search-bar">
-        <input type="text" name="pesquisa" placeholder="Pesquisar por nome ou número..." value="${param.pesquisa}" />
+        <input type="text" name="pesquisa" placeholder="Pesquisar por nome ou numero..." value="${param.pesquisa}" />
         <button type="submit" class="btn">Pesquisar</button>
         <a href="${pageContext.request.contextPath}/estudantes" class="btn btn-warning">Limpar</a>
     </form>
@@ -62,11 +62,11 @@
         <tr>
             <th>#</th>
             <th>Nome</th>
-            <th>Nº Estudante</th>
+            <th>No Estudante</th>
             <th>Curso</th>
             <th>Ano</th>
             <th>Telefone</th>
-            <th>Ações</th>
+            <th>Acoes</th>
         </tr>
         </thead>
         <tbody>
@@ -76,12 +76,12 @@
                 <td>${e.nomeUsuario}</td>
                 <td>${e.numeroEstudante}</td>
                 <td>${e.curso}</td>
-                <td>${e.ano}º Ano</td>
+                <td>${e.ano}o Ano</td>
                 <td>${e.telefone}</td>
                 <td class="acoes">
                     <a href="${pageContext.request.contextPath}/estudantes?acao=editar&id=${e.id}" class="btn">Editar</a>
                     <a href="${pageContext.request.contextPath}/estudantes?acao=excluir&id=${e.id}" class="btn btn-danger"
-                       onclick="return confirm('Confirma exclusão?')">Excluir</a>
+                       onclick="return confirm('Confirma exclusao?')">Excluir</a>
                 </td>
             </tr>
         </c:forEach>

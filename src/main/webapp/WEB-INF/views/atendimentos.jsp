@@ -23,7 +23,6 @@
         .btn-sm { padding: 6px 12px; font-size: 12px; }
         .btn-success { background: #4caf50; }
         .btn-success:hover { background: #388e3c; }
-        .btn-warning { background: #ff9800; color: white; }
         .btn-danger { background: #f44336; }
         table { width: 100%; background: white; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); border-collapse: collapse; }
         th { background: #1a237e; color: white; padding: 14px 16px; text-align: left; font-size: 13px; }
@@ -34,19 +33,15 @@
             padding: 4px 10px; border-radius: 20px;
             font-size: 11px; font-weight: 700; display: inline-block;
         }
-        .badge-pendente   { background: #fff3e0; color: #e65100; }
-        .badge-analise    { background: #e3f2fd; color: #1565c0; }
-        .badge-atendimento{ background: #f3e5f5; color: #6a1b9a; }
-        .badge-concluido  { background: #e8f5e9; color: #2e7d32; }
-        .badge-cancelado  { background: #ffebee; color: #c62828; }
-        .prioridade-alta  { color: #f44336; font-weight: 700; }
+        .badge-pendente { background: #fff3e0; color: #e65100; }
+        .badge-analise { background: #e3f2fd; color: #1565c0; }
+        .badge-atendimento { background: #f3e5f5; color: #6a1b9a; }
+        .badge-concluido { background: #e8f5e9; color: #2e7d32; }
+        .badge-cancelado { background: #ffebee; color: #c62828; }
+        .prioridade-alta { color: #f44336; font-weight: 700; }
         .prioridade-media { color: #ff9800; font-weight: 600; }
         .prioridade-baixa { color: #4caf50; }
         .acoes { display: flex; gap: 6px; flex-wrap: wrap; }
-        select.status-select {
-            padding: 5px 8px; border: 1px solid #ddd;
-            border-radius: 6px; font-size: 12px; cursor: pointer;
-        }
     </style>
 </head>
 <body>
@@ -72,11 +67,11 @@
             <th>#</th>
             <th>Assunto</th>
             <th>Estudante</th>
-            <th>Funcionário</th>
+            <th>Funcionario</th>
             <th>Prioridade</th>
             <th>Status</th>
             <th>Data</th>
-            <th>Ações</th>
+            <th>Acoes</th>
         </tr>
         </thead>
         <tbody>
@@ -95,13 +90,13 @@
                             <span class="badge badge-pendente">Pendente</span>
                         </c:when>
                         <c:when test="${a.status == 'EM_ANALISE'}">
-                            <span class="badge badge-analise">Em Análise</span>
+                            <span class="badge badge-analise">Em Analise</span>
                         </c:when>
                         <c:when test="${a.status == 'EM_ATENDIMENTO'}">
                             <span class="badge badge-atendimento">Em Atendimento</span>
                         </c:when>
                         <c:when test="${a.status == 'CONCLUIDO'}">
-                            <span class="badge badge-concluido">Concluído</span>
+                            <span class="badge badge-concluido">Concluido</span>
                         </c:when>
                         <c:when test="${a.status == 'CANCELADO'}">
                             <span class="badge badge-cancelado">Cancelado</span>
@@ -111,8 +106,8 @@
                 <td>${a.dataAbertura}</td>
                 <td class="acoes">
                     <a href="${pageContext.request.contextPath}/atendimentos?acao=editar&id=${a.id}" class="btn btn-sm">Editar</a>
-                    <a href="${pageContext.request.contextPath}/atendimentos?acao=status&id=${a.id}&status=CONCLUIDO" class="btn btn-sm btn-success">✓</a>
-                    <a href="${pageContext.request.contextPath}/atendimentos?acao=status&id=${a.id}&status=CANCELADO" class="btn btn-sm btn-danger">✗</a>
+                    <a href="${pageContext.request.contextPath}/atendimentos?acao=status&id=${a.id}&status=CONCLUIDO" class="btn btn-sm btn-success">OK</a>
+                    <a href="${pageContext.request.contextPath}/atendimentos?acao=status&id=${a.id}&status=CANCELADO" class="btn btn-sm btn-danger">X</a>
                 </td>
             </tr>
         </c:forEach>

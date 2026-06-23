@@ -1,6 +1,5 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%@ page import="ao.ojj.ojjsistema.model.Estudante" %>
 <!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -65,11 +64,11 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label>Nome Completo</label>
-                        <input type="text" name="nome" required />
+                        <input type="text" name="nome" value="${param.nome}" required />
                     </div>
                     <div class="form-group">
                         <label>Email</label>
-                        <input type="email" name="email" required />
+                        <input type="email" name="email" value="${param.email}" required />
                     </div>
                 </div>
                 <div class="form-group">
@@ -77,31 +76,31 @@
                     <input type="password" name="senha" required />
                 </div>
                 <hr class="divider"/>
-                <div class="section-title">Dados Académicos</div>
+                <div class="section-title">Dados Academicos</div>
             </c:if>
 
             <div class="form-row">
                 <div class="form-group">
-                    <label>Número de Estudante</label>
-                    <input type="text" name="numeroEstudante" value="${estudante.numeroEstudante}" required />
+                    <label>Numero de Estudante</label>
+                    <input type="text" name="numeroEstudante" value="${not empty estudante.numeroEstudante ? estudante.numeroEstudante : param.numeroEstudante}" required />
                 </div>
                 <div class="form-group">
                     <label>Telefone</label>
-                    <input type="text" name="telefone" value="${estudante.telefone}" />
+                    <input type="text" name="telefone" value="${not empty estudante.telefone ? estudante.telefone : param.telefone}" />
                 </div>
             </div>
 
             <div class="form-row">
                 <div class="form-group">
                     <label>Curso</label>
-                    <input type="text" name="curso" value="${estudante.curso}" required />
+                    <input type="text" name="curso" value="${not empty estudante.curso ? estudante.curso : param.curso}" required />
                 </div>
                 <div class="form-group">
                     <label>Ano</label>
                     <select name="ano" required>
                         <option value="">Selecionar...</option>
                         <c:forEach begin="1" end="5" var="i">
-                            <option value="${i}" ${estudante.ano == i ? 'selected' : ''}>${i}º Ano</option>
+                            <option value="${i}" ${estudante.ano == i || param.ano == i.toString() ? 'selected' : ''}>${i}o Ano</option>
                         </c:forEach>
                     </select>
                 </div>

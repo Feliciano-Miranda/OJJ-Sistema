@@ -28,16 +28,24 @@ public class UsuarioDAO {
         return null;
     }
 
-    public void inserir(Usuario u) throws SQLException {
+    public int inserir(Usuario u) throws SQLException {
         String sql = "INSERT INTO usuario (nome, email, senha, tipo) VALUES (?, ?, ?, ?)";
         try (Connection conn = ConexaoDB.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
+             PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, u.getNome());
             ps.setString(2, u.getEmail());
             ps.setString(3, u.getSenha());
             ps.setString(4, u.getTipo());
             ps.executeUpdate();
+
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    return rs.getInt(1);
+                }
+            }
         }
+
+        throw new SQLException("Nao foi possivel obter o ID do usuario inserido.");
     }
 
     public List<Usuario> listar() throws SQLException {
