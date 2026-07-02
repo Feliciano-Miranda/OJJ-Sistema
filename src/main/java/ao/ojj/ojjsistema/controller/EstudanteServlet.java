@@ -4,6 +4,7 @@ import ao.ojj.ojjsistema.dao.EstudanteDAO;
 import ao.ojj.ojjsistema.dao.UsuarioDAO;
 import ao.ojj.ojjsistema.model.Estudante;
 import ao.ojj.ojjsistema.model.Usuario;
+import ao.ojj.ojjsistema.util.PermissoesUtil;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -20,7 +21,8 @@ public class EstudanteServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
-        if (req.getSession().getAttribute("usuarioLogado") == null) {
+        Usuario usuarioLogado = (Usuario) req.getSession().getAttribute("usuarioLogado");
+        if (usuarioLogado == null) {
             resp.sendRedirect(req.getContextPath() + "/login");
             return;
         }
@@ -29,14 +31,22 @@ public class EstudanteServlet extends HttpServlet {
         EstudanteDAO dao = new EstudanteDAO();
 
         try {
-            if ("editar".equals(acao)) {
+            if (PermissoesUtil.isEstudante(usuarioLogado)) {
+                Estudante estudante = dao.buscarPorUsuarioId(usuarioLogado.getId());
+                if ("editar".equals(acao)) {
+                    req.setAttribute("estudante", estudante);
+                    req.setAttribute("edicaoPerfil", true);
+                    req.getRequestDispatcher("/WEB-INF/views/estudante-form.jsp").forward(req, resp);
+                } else {
+                    req.setAttribute("estudante", estudante);
+                    req.getRequestDispatcher("/WEB-INF/views/estudante-perfil.jsp").forward(req, resp);
+                }
+            } else if ("editar".equals(acao)) {
                 int id = Integer.parseInt(req.getParameter("id"));
                 req.setAttribute("estudante", dao.buscarPorId(id));
                 req.getRequestDispatcher("/WEB-INF/views/estudante-form.jsp").forward(req, resp);
             } else if ("excluir".equals(acao)) {
-                int id = Integer.parseInt(req.getParameter("id"));
-                dao.excluir(id);
-                resp.sendRedirect(req.getContextPath() + "/estudantes");
+                resp.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED, "Use POST para excluir estudantes.");
             } else if ("novo".equals(acao)) {
                 UsuarioDAO uDao = new UsuarioDAO();
                 req.setAttribute("usuarios", uDao.listar());
@@ -60,15 +70,38 @@ public class EstudanteServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
 
+        Usuario usuarioLogado = (Usuario) req.getSession().getAttribute("usuarioLogado");
+        if (usuarioLogado == null) {
+            resp.sendRedirect(req.getContextPath() + "/login");
+            return;
+        }
+
         EstudanteDAO eDao = new EstudanteDAO();
 
         try {
+            if (PermissoesUtil.isEstudante(usuarioLogado)) {
+                Estudante estudanteLogado = eDao.buscarPorUsuarioId(usuarioLogado.getId());
+                if (estudanteLogado == null) {
+                    resp.sendError(HttpServletResponse.SC_FORBIDDEN, "Nao existe cadastro de estudante associado a esta conta.");
+                    return;
+                }
+
+                Estudante e = criarEstudanteDoFormulario(req);
+                e.setId(estudanteLogado.getId());
+                eDao.atualizar(e);
+                resp.sendRedirect(req.getContextPath() + "/estudantes?acao=perfil");
+                return;
+            }
+
+            if ("excluir".equals(req.getParameter("acao"))) {
+                int id = Integer.parseInt(req.getParameter("id"));
+                eDao.excluir(id);
+                resp.sendRedirect(req.getContextPath() + "/estudantes");
+                return;
+            }
+
             String idStr = req.getParameter("id");
-            Estudante e = new Estudante();
-            e.setNumeroEstudante(req.getParameter("numeroEstudante"));
-            e.setCurso(req.getParameter("curso"));
-            e.setAno(Integer.parseInt(req.getParameter("ano")));
-            e.setTelefone(req.getParameter("telefone"));
+            Estudante e = criarEstudanteDoFormulario(req);
 
             if (idStr != null && !idStr.isEmpty()) {
                 e.setId(Integer.parseInt(idStr));
@@ -98,6 +131,15 @@ public class EstudanteServlet extends HttpServlet {
             preencherEstudanteComFormulario(req);
             req.getRequestDispatcher("/WEB-INF/views/estudante-form.jsp").forward(req, resp);
         }
+    }
+
+    private Estudante criarEstudanteDoFormulario(HttpServletRequest req) {
+        Estudante e = new Estudante();
+        e.setNumeroEstudante(req.getParameter("numeroEstudante"));
+        e.setCurso(req.getParameter("curso"));
+        e.setAno(Integer.parseInt(req.getParameter("ano")));
+        e.setTelefone(req.getParameter("telefone"));
+        return e;
     }
 
     private void preencherEstudanteComFormulario(HttpServletRequest req) {

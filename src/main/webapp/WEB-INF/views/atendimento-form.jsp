@@ -58,8 +58,19 @@
     <h2>OJJ Sistema</h2>
     <div class="navbar-links">
         <a href="${pageContext.request.contextPath}/dashboard">Dashboard</a>
-        <a href="${pageContext.request.contextPath}/estudantes">Estudantes</a>
-        <a href="${pageContext.request.contextPath}/atendimentos">Atendimentos</a>
+        <c:choose>
+            <c:when test="${sessionScope.usuarioLogado.tipo == 'ESTUDANTE'}">
+                <a href="${pageContext.request.contextPath}/atendimentos">Meus Pedidos</a>
+                <a href="${pageContext.request.contextPath}/estudantes?acao=perfil">Meu Perfil</a>
+            </c:when>
+            <c:otherwise>
+                <a href="${pageContext.request.contextPath}/estudantes">Estudantes</a>
+                <a href="${pageContext.request.contextPath}/atendimentos">Atendimentos</a>
+                <c:if test="${sessionScope.usuarioLogado.tipo == 'ADMIN'}">
+                    <a href="${pageContext.request.contextPath}/funcionarios">Funcionarios</a>
+                </c:if>
+            </c:otherwise>
+        </c:choose>
         <a href="${pageContext.request.contextPath}/logout">Sair</a>
     </div>
 </nav>
@@ -67,7 +78,7 @@
 <div class="container">
     <div class="layout">
         <div class="card">
-            <h1>${atendimento == null ? 'Novo Atendimento' : 'Editar Atendimento'}</h1>
+            <h1>${atendimento == null ? (sessionScope.usuarioLogado.tipo == 'ESTUDANTE' ? 'Novo Pedido' : 'Novo Atendimento') : 'Editar Atendimento'}</h1>
 
             <c:if test="${not empty erro}">
                 <div class="erro">${erro}</div>
@@ -87,28 +98,42 @@
                 </div>
 
                 <div class="form-row">
-                    <div class="form-group">
-                        <label>Estudante</label>
-                        <select name="estudanteId" required>
-                            <option value="">Selecionar...</option>
-                            <c:forEach var="e" items="${estudantes}">
-                                <option value="${e.id}" ${atendimento.estudanteId == e.id || param.estudanteId == e.id.toString() ? 'selected' : ''}>
-                                    ${e.nomeUsuario} - ${e.numeroEstudante}
-                                </option>
-                            </c:forEach>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Funcionario</label>
-                        <select name="funcionarioId" required>
-                            <option value="">Selecionar...</option>
-                            <c:forEach var="f" items="${funcionarios}">
-                                <option value="${f.id}" ${atendimento.funcionarioId == f.id || param.funcionarioId == f.id.toString() ? 'selected' : ''}>
-                                    ${f.nomeUsuario} - ${f.cargo}
-                                </option>
-                            </c:forEach>
-                        </select>
-                    </div>
+                    <c:choose>
+                        <c:when test="${sessionScope.usuarioLogado.tipo == 'ESTUDANTE'}">
+                            <div class="form-group">
+                                <label>Estudante</label>
+                                <input type="text" value="${not empty atendimento.nomeEstudante ? atendimento.nomeEstudante : estudanteLogado.nomeUsuario}" readonly />
+                            </div>
+                            <div class="form-group">
+                                <label>Status</label>
+                                <input type="text" value="${not empty atendimento.status ? atendimento.status : 'PENDENTE'}" readonly />
+                            </div>
+                        </c:when>
+                        <c:otherwise>
+                            <div class="form-group">
+                                <label>Estudante</label>
+                                <select name="estudanteId" required>
+                                    <option value="">Selecionar...</option>
+                                    <c:forEach var="e" items="${estudantes}">
+                                        <option value="${e.id}" ${atendimento.estudanteId == e.id || param.estudanteId == e.id.toString() ? 'selected' : ''}>
+                                            ${e.nomeUsuario} - ${e.numeroEstudante}
+                                        </option>
+                                    </c:forEach>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Funcionario</label>
+                                <select name="funcionarioId">
+                                    <option value="">Sem atribuicao</option>
+                                    <c:forEach var="f" items="${funcionarios}">
+                                        <option value="${f.id}" ${atendimento.funcionarioId == f.id || param.funcionarioId == f.id.toString() ? 'selected' : ''}>
+                                            ${f.nomeUsuario} - ${f.cargo}
+                                        </option>
+                                    </c:forEach>
+                                </select>
+                            </div>
+                        </c:otherwise>
+                    </c:choose>
                 </div>
 
                 <div class="form-row">
@@ -120,16 +145,18 @@
                             <option value="ALTA" ${atendimento.prioridade == 'ALTA' || param.prioridade == 'ALTA' ? 'selected' : ''}>Alta</option>
                         </select>
                     </div>
-                    <div class="form-group">
-                        <label>Status</label>
-                        <select name="status" required>
-                            <option value="PENDENTE" ${atendimento.status == 'PENDENTE' || param.status == 'PENDENTE' ? 'selected' : ''}>Pendente</option>
-                            <option value="EM_ANALISE" ${atendimento.status == 'EM_ANALISE' || param.status == 'EM_ANALISE' ? 'selected' : ''}>Em Analise</option>
-                            <option value="EM_ATENDIMENTO" ${atendimento.status == 'EM_ATENDIMENTO' || param.status == 'EM_ATENDIMENTO' ? 'selected' : ''}>Em Atendimento</option>
-                            <option value="CONCLUIDO" ${atendimento.status == 'CONCLUIDO' || param.status == 'CONCLUIDO' ? 'selected' : ''}>Concluido</option>
-                            <option value="CANCELADO" ${atendimento.status == 'CANCELADO' || param.status == 'CANCELADO' ? 'selected' : ''}>Cancelado</option>
-                        </select>
-                    </div>
+                    <c:if test="${sessionScope.usuarioLogado.tipo != 'ESTUDANTE'}">
+                        <div class="form-group">
+                            <label>Status</label>
+                            <select name="status" required>
+                                <option value="PENDENTE" ${atendimento.status == 'PENDENTE' || param.status == 'PENDENTE' ? 'selected' : ''}>Pendente</option>
+                                <option value="EM_ANALISE" ${atendimento.status == 'EM_ANALISE' || param.status == 'EM_ANALISE' ? 'selected' : ''}>Em Analise</option>
+                                <option value="EM_ATENDIMENTO" ${atendimento.status == 'EM_ATENDIMENTO' || param.status == 'EM_ATENDIMENTO' ? 'selected' : ''}>Em Atendimento</option>
+                                <option value="CONCLUIDO" ${atendimento.status == 'CONCLUIDO' || param.status == 'CONCLUIDO' ? 'selected' : ''}>Concluido</option>
+                                <option value="CANCELADO" ${atendimento.status == 'CANCELADO' || param.status == 'CANCELADO' ? 'selected' : ''}>Cancelado</option>
+                            </select>
+                        </div>
+                    </c:if>
                 </div>
 
                 <div class="btn-group">

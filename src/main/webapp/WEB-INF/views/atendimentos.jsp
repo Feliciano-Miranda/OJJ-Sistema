@@ -18,7 +18,7 @@
         .container { max-width: 1200px; margin: 40px auto; padding: 0 24px; }
         .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
         .header h1 { font-size: 24px; color: #1a237e; }
-        .btn { padding: 10px 20px; background: #1a237e; color: white; border: none; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-block; }
+        .btn { padding: 10px 20px; background: #1a237e; color: white; border: none; border-radius: 8px; text-decoration: none; font-size: 28px; font-weight: 600; cursor: pointer; display: inline-block; }
         .btn:hover { background: #0d47a1; }
         .btn-sm { padding: 6px 12px; font-size: 12px; }
         .btn-success { background: #4caf50; }
@@ -49,16 +49,29 @@
     <h2>OJJ Sistema</h2>
     <div class="navbar-links">
         <a href="${pageContext.request.contextPath}/dashboard">Dashboard</a>
-        <a href="${pageContext.request.contextPath}/estudantes">Estudantes</a>
-        <a href="${pageContext.request.contextPath}/atendimentos">Atendimentos</a>
+        <c:choose>
+            <c:when test="${sessionScope.usuarioLogado.tipo == 'ESTUDANTE'}">
+                <a href="${pageContext.request.contextPath}/atendimentos">Meus Pedidos</a>
+                <a href="${pageContext.request.contextPath}/estudantes?acao=perfil">Meu Perfil</a>
+            </c:when>
+            <c:otherwise>
+                <a href="${pageContext.request.contextPath}/estudantes">Estudantes</a>
+                <a href="${pageContext.request.contextPath}/atendimentos">Atendimentos</a>
+                <c:if test="${sessionScope.usuarioLogado.tipo == 'ADMIN'}">
+                    <a href="${pageContext.request.contextPath}/funcionarios">Funcionarios</a>
+                </c:if>
+            </c:otherwise>
+        </c:choose>
         <a href="${pageContext.request.contextPath}/logout">Sair</a>
     </div>
 </nav>
 
 <div class="container">
     <div class="header">
-        <h1>Atendimentos</h1>
-        <a href="${pageContext.request.contextPath}/atendimentos?acao=novo" class="btn">+ Novo Atendimento</a>
+        <h1>${sessionScope.usuarioLogado.tipo == 'ESTUDANTE' ? 'Meus Pedidos' : 'Atendimentos'}</h1>
+        <a href="${pageContext.request.contextPath}/atendimentos?acao=novo" class="btn">
+            ${sessionScope.usuarioLogado.tipo == 'ESTUDANTE' ? '+ Novo Pedido' : '+ Novo Atendimento'}
+        </a>
     </div>
 
     <table>
@@ -106,8 +119,20 @@
                 <td>${a.dataAbertura}</td>
                 <td class="acoes">
                     <a href="${pageContext.request.contextPath}/atendimentos?acao=editar&id=${a.id}" class="btn btn-sm">Editar</a>
-                    <a href="${pageContext.request.contextPath}/atendimentos?acao=status&id=${a.id}&status=CONCLUIDO" class="btn btn-sm btn-success">OK</a>
-                    <a href="${pageContext.request.contextPath}/atendimentos?acao=status&id=${a.id}&status=CANCELADO" class="btn btn-sm btn-danger">X</a>
+                    <c:if test="${sessionScope.usuarioLogado.tipo != 'ESTUDANTE'}">
+                        <form method="post" action="${pageContext.request.contextPath}/atendimentos" style="display:inline">
+                            <input type="hidden" name="acao" value="status" />
+                            <input type="hidden" name="id" value="${a.id}" />
+                            <input type="hidden" name="status" value="CONCLUIDO" />
+                            <button type="submit" class="btn btn-sm btn-success">OK</button>
+                        </form>
+                        <form method="post" action="${pageContext.request.contextPath}/atendimentos" style="display:inline">
+                            <input type="hidden" name="acao" value="status" />
+                            <input type="hidden" name="id" value="${a.id}" />
+                            <input type="hidden" name="status" value="CANCELADO" />
+                            <button type="submit" class="btn btn-sm btn-danger">X</button>
+                        </form>
+                    </c:if>
                 </td>
             </tr>
         </c:forEach>

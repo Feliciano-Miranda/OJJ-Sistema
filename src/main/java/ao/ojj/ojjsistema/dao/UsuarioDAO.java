@@ -2,6 +2,7 @@ package ao.ojj.ojjsistema.dao;
 
 import ao.ojj.ojjsistema.model.Usuario;
 import ao.ojj.ojjsistema.util.ConexaoDB;
+import ao.ojj.ojjsistema.util.SenhaUtil;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -10,18 +11,27 @@ import java.util.List;
 public class UsuarioDAO {
 
     public Usuario autenticar(String email, String senha) throws SQLException {
-        String sql = "SELECT * FROM usuario WHERE email = ? AND senha = ?";
+        String sql = "SELECT * FROM usuario WHERE email = ?";
         try (Connection conn = ConexaoDB.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, email);
-            ps.setString(2, senha);
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
+                String senhaBanco = rs.getString("senha");
+                if (!SenhaUtil.verificar(senha, senhaBanco)) {
+                    return null;
+                }
+
                 Usuario u = new Usuario();
                 u.setId(rs.getInt("id"));
                 u.setNome(rs.getString("nome"));
                 u.setEmail(rs.getString("email"));
                 u.setTipo(rs.getString("tipo"));
+
+                if (SenhaUtil.precisaMigrar(senhaBanco)) {
+                    atualizarSenhaHash(conn, u.getId(), SenhaUtil.gerarHash(senha));
+                }
+
                 return u;
             }
         }
@@ -34,7 +44,7 @@ public class UsuarioDAO {
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, u.getNome());
             ps.setString(2, u.getEmail());
-            ps.setString(3, u.getSenha());
+            ps.setString(3, SenhaUtil.gerarHash(u.getSenha()));
             ps.setString(4, u.getTipo());
             ps.executeUpdate();
 
@@ -83,6 +93,21 @@ public class UsuarioDAO {
         try (Connection conn = ConexaoDB.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
+            ps.executeUpdate();
+        }
+    }
+
+    public void atualizarSenha(int id, String senha) throws SQLException {
+        try (Connection conn = ConexaoDB.getConnection()) {
+            atualizarSenhaHash(conn, id, SenhaUtil.gerarHash(senha));
+        }
+    }
+
+    private void atualizarSenhaHash(Connection conn, int id, String senhaHash) throws SQLException {
+        String sql = "UPDATE usuario SET senha=? WHERE id=?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, senhaHash);
+            ps.setInt(2, id);
             ps.executeUpdate();
         }
     }

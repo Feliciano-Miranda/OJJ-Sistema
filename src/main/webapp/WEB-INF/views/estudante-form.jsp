@@ -42,15 +42,26 @@
     <h2>OJJ Sistema</h2>
     <div class="navbar-links">
         <a href="${pageContext.request.contextPath}/dashboard">Dashboard</a>
-        <a href="${pageContext.request.contextPath}/estudantes">Estudantes</a>
-        <a href="${pageContext.request.contextPath}/atendimentos">Atendimentos</a>
+        <c:choose>
+            <c:when test="${sessionScope.usuarioLogado.tipo == 'ESTUDANTE'}">
+                <a href="${pageContext.request.contextPath}/atendimentos">Meus Pedidos</a>
+                <a href="${pageContext.request.contextPath}/estudantes?acao=perfil">Meu Perfil</a>
+            </c:when>
+            <c:otherwise>
+                <a href="${pageContext.request.contextPath}/estudantes">Estudantes</a>
+                <a href="${pageContext.request.contextPath}/atendimentos">Atendimentos</a>
+                <c:if test="${sessionScope.usuarioLogado.tipo == 'ADMIN'}">
+                    <a href="${pageContext.request.contextPath}/funcionarios">Funcionarios</a>
+                </c:if>
+            </c:otherwise>
+        </c:choose>
         <a href="${pageContext.request.contextPath}/logout">Sair</a>
     </div>
 </nav>
 
 <div class="container">
     <div class="card">
-        <h1>${estudante == null ? 'Novo Estudante' : 'Editar Estudante'}</h1>
+        <h1>${estudante == null ? 'Novo Estudante' : (sessionScope.usuarioLogado.tipo == 'ESTUDANTE' ? 'Editar Perfil' : 'Editar Estudante')}</h1>
 
         <c:if test="${not empty erro}">
             <div class="erro">${erro}</div>
@@ -108,7 +119,7 @@
 
             <div class="btn-group">
                 <button type="submit" class="btn">Salvar</button>
-                <a href="${pageContext.request.contextPath}/estudantes" class="btn btn-secondary">Cancelar</a>
+                <a href="${pageContext.request.contextPath}/${sessionScope.usuarioLogado.tipo == 'ESTUDANTE' ? 'estudantes?acao=perfil' : 'estudantes'}" class="btn btn-secondary">Cancelar</a>
             </div>
         </form>
     </div>

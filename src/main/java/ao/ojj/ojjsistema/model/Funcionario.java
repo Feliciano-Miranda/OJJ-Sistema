@@ -6,6 +6,7 @@ public class Funcionario {
     private String departamento;
     private int usuarioId;
     private String nomeUsuario;
+    private String emailUsuario;
 
     public Funcionario() {}
 
@@ -23,4 +24,7 @@ public class Funcionario {
 
     public String getNomeUsuario() { return nomeUsuario; }
     public void setNomeUsuario(String nomeUsuario) { this.nomeUsuario = nomeUsuario; }
+
+    public String getEmailUsuario() { return emailUsuario; }
+    public void setEmailUsuario(String emailUsuario) { this.emailUsuario = emailUsuario; }
 }

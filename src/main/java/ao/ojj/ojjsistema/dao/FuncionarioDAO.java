@@ -22,7 +22,7 @@ public class FuncionarioDAO {
 
     public List<Funcionario> listar() throws SQLException {
         List<Funcionario> lista = new ArrayList<>();
-        String sql = "SELECT f.*, u.nome as nome_usuario FROM funcionario f JOIN usuario u ON f.usuario_id = u.id";
+        String sql = "SELECT f.*, u.nome as nome_usuario, u.email as email_usuario FROM funcionario f JOIN usuario u ON f.usuario_id = u.id";
         try (Connection conn = ConexaoDB.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
@@ -33,6 +33,7 @@ public class FuncionarioDAO {
                 f.setDepartamento(rs.getString("departamento"));
                 f.setUsuarioId(rs.getInt("usuario_id"));
                 f.setNomeUsuario(rs.getString("nome_usuario"));
+                f.setEmailUsuario(rs.getString("email_usuario"));
                 lista.add(f);
             }
         }
@@ -40,7 +41,7 @@ public class FuncionarioDAO {
     }
 
     public Funcionario buscarPorId(int id) throws SQLException {
-        String sql = "SELECT f.*, u.nome as nome_usuario FROM funcionario f JOIN usuario u ON f.usuario_id = u.id WHERE f.id=?";
+        String sql = "SELECT f.*, u.nome as nome_usuario, u.email as email_usuario FROM funcionario f JOIN usuario u ON f.usuario_id = u.id WHERE f.id=?";
         try (Connection conn = ConexaoDB.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
@@ -52,6 +53,7 @@ public class FuncionarioDAO {
                 f.setDepartamento(rs.getString("departamento"));
                 f.setUsuarioId(rs.getInt("usuario_id"));
                 f.setNomeUsuario(rs.getString("nome_usuario"));
+                f.setEmailUsuario(rs.getString("email_usuario"));
                 return f;
             }
         }

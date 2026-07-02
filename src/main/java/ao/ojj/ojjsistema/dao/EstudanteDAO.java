@@ -64,6 +64,27 @@ public class EstudanteDAO {
         return null;
     }
 
+    public Estudante buscarPorUsuarioId(int usuarioId) throws SQLException {
+        String sql = "SELECT e.*, u.nome as nome_usuario FROM estudante e JOIN usuario u ON e.usuario_id = u.id WHERE e.usuario_id=?";
+        try (Connection conn = ConexaoDB.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, usuarioId);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                Estudante e = new Estudante();
+                e.setId(rs.getInt("id"));
+                e.setNumeroEstudante(rs.getString("numero_estudante"));
+                e.setCurso(rs.getString("curso"));
+                e.setAno(rs.getInt("ano"));
+                e.setTelefone(rs.getString("telefone"));
+                e.setUsuarioId(rs.getInt("usuario_id"));
+                e.setNomeUsuario(rs.getString("nome_usuario"));
+                return e;
+            }
+        }
+        return null;
+    }
+
     public void atualizar(Estudante e) throws SQLException {
         String sql = "UPDATE estudante SET numero_estudante=?, curso=?, ano=?, telefone=? WHERE id=?";
         try (Connection conn = ConexaoDB.getConnection();

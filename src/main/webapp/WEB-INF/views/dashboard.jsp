@@ -57,7 +57,7 @@
             box-shadow: 0 2px 12px rgba(0,0,0,0.07);
             border-left: 5px solid #ccc;
         }
-        .card.pendente { border-color: #ff9800; }
+        .card.pendente { border-color: #dd115f; }
         .card.analise { border-color: #2196f3; }
         .card.atendimento { border-color: #8e24aa; }
         .card.concluido { border-color: #4caf50; }
@@ -111,8 +111,19 @@
     <h2>OJJ Sistema</h2>
     <div class="navbar-links">
         <a href="${pageContext.request.contextPath}/dashboard">Dashboard</a>
-        <a href="${pageContext.request.contextPath}/estudantes">Estudantes</a>
-        <a href="${pageContext.request.contextPath}/atendimentos">Atendimentos</a>
+        <c:choose>
+            <c:when test="${sessionScope.usuarioLogado.tipo == 'ESTUDANTE'}">
+                <a href="${pageContext.request.contextPath}/atendimentos">Meus Pedidos</a>
+                <a href="${pageContext.request.contextPath}/estudantes?acao=perfil">Meu Perfil</a>
+            </c:when>
+            <c:otherwise>
+                <a href="${pageContext.request.contextPath}/estudantes">Estudantes</a>
+                <a href="${pageContext.request.contextPath}/atendimentos">Atendimentos</a>
+                <c:if test="${sessionScope.usuarioLogado.tipo == 'ADMIN'}">
+                    <a href="${pageContext.request.contextPath}/funcionarios">Funcionarios</a>
+                </c:if>
+            </c:otherwise>
+        </c:choose>
         <a href="${pageContext.request.contextPath}/logout">Sair</a>
     </div>
 </nav>
@@ -124,7 +135,7 @@
 
     <div class="welcome">
         <h1>Bem-vindo, <%= u != null ? u.getNome() : "" %>!</h1>
-        <p>Resumo do sistema de atendimentos</p>
+        <p>${dashboardEstudante ? 'Resumo dos seus pedidos' : 'Resumo do sistema de atendimentos'}</p>
     </div>
 
     <div class="cards">
@@ -153,18 +164,33 @@
     <div class="acoes">
         <h2>Acoes Rapidas</h2>
         <div class="acoes-grid">
-            <a href="${pageContext.request.contextPath}/estudantes" class="acao-btn">
-                <span>Lista</span> Estudantes
-            </a>
-            <a href="${pageContext.request.contextPath}/estudantes?acao=novo" class="acao-btn">
-                <span>Novo</span> Novo Estudante
-            </a>
-            <a href="${pageContext.request.contextPath}/atendimentos" class="acao-btn">
-                <span>Lista</span> Atendimentos
-            </a>
-            <a href="${pageContext.request.contextPath}/atendimentos?acao=novo" class="acao-btn">
-                <span>Novo</span> Novo Atendimento
-            </a>
+            <c:choose>
+                <c:when test="${dashboardEstudante}">
+                    <a href="${pageContext.request.contextPath}/atendimentos" class="acao-btn">
+                        <span>Lista</span> Meus Pedidos
+                    </a>
+                    <a href="${pageContext.request.contextPath}/atendimentos?acao=novo" class="acao-btn">
+                        <span>Novo</span> Solicitar Atendimento
+                    </a>
+                    <a href="${pageContext.request.contextPath}/estudantes?acao=perfil" class="acao-btn">
+                        <span>Perfil</span> Meus Dados
+                    </a>
+                </c:when>
+                <c:otherwise>
+                    <a href="${pageContext.request.contextPath}/estudantes" class="acao-btn">
+                        <span>Lista</span> Estudantes
+                    </a>
+                    <a href="${pageContext.request.contextPath}/estudantes?acao=novo" class="acao-btn">
+                        <span>Novo</span> Novo Estudante
+                    </a>
+                    <a href="${pageContext.request.contextPath}/atendimentos" class="acao-btn">
+                        <span>Lista</span> Atendimentos
+                    </a>
+                    <a href="${pageContext.request.contextPath}/atendimentos?acao=novo" class="acao-btn">
+                        <span>Novo</span> Novo Atendimento
+                    </a>
+                </c:otherwise>
+            </c:choose>
         </div>
     </div>
 </div>
